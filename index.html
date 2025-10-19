@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <title>Rera | Тюлень-Vtuber</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'ocean-dark': '#0a1a2a', // Основной фон
+              'ocean-blue': '#88ccee', // Ледяной голубой
+              'ocean-coral': '#f8b7c1', // Коралловый акцент
+              'text-primary': '#f8fafc', // Белоснежный
+              'text-secondary': '#64748b', // Серо-голубой
+              'twitch-purple': '#9146FF',
+              'telegram-blue': '#0088cc',
+            },
+            fontFamily: {
+              'sans': ['Inter', 'system-ui', 'sans-serif'],
+              'comic': ['Comic Neue', 'cursive'], 
+            },
+          }
+        }
+      }
+    </script>
+    
+    <style>
+        /* === ОСНОВНЫЕ СТИЛИ КОНТЕЙНЕРОВ === */
+        /* Стиль для стеклянного эффекта (glassmorphism) */
+        .glass-container {
+            backdrop-filter: blur(10px);
+            background-color: rgba(136, 204, 238, 0.05);
+            border: 1px solid rgba(136, 204, 238, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Стиль для волнистого разделителя */
+        .wave-divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent 0%, #88ccee 50%, transparent 100%);
+            opacity: 0.5;
+            margin: 60px 0;
+        }
+        
+        /* === СТИЛИ ПУЗЫРЬКОВ === */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, 
+                      rgba(255, 255, 255, 0.9), 
+                      rgba(136, 204, 238, 0.6),
+                      rgba(136, 204, 238, 0.3));
+            pointer-events: none;
+            bottom: -50px;
+            opacity: 0;
+            z-index: 5;
+            box-shadow: 
+                0 0 10px rgba(136, 204, 238, 0.5),
+                inset 0 0 15px rgba(255, 255, 255, 0.8);
+            animation: bubble-shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes bubble-shimmer {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 10px rgba(136, 204, 238, 0.5),
+                    inset 0 0 15px rgba(255, 255, 255, 0.8);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 20px rgba(136, 204, 238, 0.8),
+                    inset 0 0 20px rgba(255, 255, 255, 0.9);
+            }
+        }
+        
+        /* === СТИЛИ КНОПОК === */
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            background-color: #88ccee; 
+            color: #0a1a2a; 
+            padding: 12px 24px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            box-shadow: 0 4px 12px rgba(136, 204, 238, 0.3); 
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #f8b7c1;
+            box-shadow: 0 6px 16px rgba(248, 183, 193, 0.5);
+        }
+        
+        .btn-secondary {
+            position: relative;
+            overflow: hidden;
+            background-color: transparent; 
+            border: 1px solid #88ccee; 
+            color: #88ccee; 
+            padding: 12px 24px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #88ccee; 
+            color: #0a1a2a;
+        }
+        
+        /* Эффект волны для кнопки */
+        .wave-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.6) 50%, 
+                transparent 100%);
+            transform: translateX(-100%);
+            z-index: 1;
+        }
+        
+        .wave-animation {
+            animation: wave 0.6s ease-out;
+        }
+        
+        @keyframes wave {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        /* Содержимое кнопки поверх волны */
+        .btn-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Эффект нажатия */
+        .btn-pressed {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
+        }
+        
+        /* === СТИЛИ ВОДОВОРОТА === */
+        .whirlpool-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, 
+                rgba(136, 204, 238, 0.9) 0%, 
+                rgba(10, 26, 42, 0.9) 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        
+        .whirlpool-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .whirlpool {
+            width: 100px;
+            height: 100px;
+            border: 4px solid transparent;
+            border-top: 4px solid #f8b7c1;
+            border-bottom: 4px solid #88ccee;
+            border-radius: 50%;
+            animation: whirlpool-spin 1.5s linear infinite;
+            position: relative;
+        }
+        
+        .whirlpool::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 3px solid transparent;
+            border-top: 3px solid #88ccee;
+            border-bottom: 3px solid #f8b7c1;
+            border-radius: 50%;
+            animation: whirlpool-spin-reverse 1s linear infinite;
+        }
+        
+        .whirlpool::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            right: 25px;
+            bottom: 25px;
+            border: 2px solid transparent;
+            border-top: 2px solid #f8b7c1;
+            border-bottom: 2px solid #88ccee;
+            border-radius: 50%;
+            animation: whirlpool-spin 0.7s linear infinite;
+        }
+        
+        @keyframes whirlpool-spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes whirlpool-spin-reverse {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(-360deg);
+            }
+        }
+        
+        .whirlpool-text {
+            position: absolute;
+            bottom: 30%;
+            color: #f8fafc;
+            font-family: 'Comic Neue', cursive;
+            font-size: 1.5rem;
+            text-align: center;
+            opacity: 0;
+            animation: whirlpool-text-fade 2s ease-in-out infinite;
+        }
+        
+        @keyframes whirlpool-text-fade {
+            0%, 100% {
+                opacity: 0.7;
+                transform: translateY(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+        }
+        
+        /* === СТИЛИ КАРТОЧЕК === */
+        .link-card {
+            backdrop-filter: blur(10px);
+            background-color: rgba(136, 204, 238, 0.05);
+            border: 1px solid rgba(136, 204, 238, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-width: 2px;
+            transition-duration: 300ms;
+            min-height: 150px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .link-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 16px rgba(136, 204, 238, 0.4);
+        }
+        
+        /* === СТИЛИ РАСПИСАНИЯ === */
+        .schedule-section {
+            background: linear-gradient(135deg, rgba(136, 204, 238, 0.1) 0%, rgba(10, 26, 42, 0.8) 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .schedule-item {
+            backdrop-filter: blur(10px);
+            background-color: rgba(136, 204, 238, 0.08);
+            border: 1px solid rgba(136, 204, 238, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            transition-duration: 300ms;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .schedule-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #88ccee, #f8b7c1);
+            border-radius: 4px 0 0 4px;
+        }
+        
+        .schedule-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(136, 204, 238, 0.3);
+            border-color: rgba(248, 183, 193, 0.4);
+        }
+        
+        .schedule-item.active {
+            background-color: rgba(136, 204, 238, 0.15);
+            border-color: rgba(248, 183, 193, 0.6);
+        }
+        
+        .schedule-time {
+            font-family: 'Comic Neue', cursive;
+            font-weight: 700;
+            color: #88ccee;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .schedule-time::before {
+            content: '🕒';
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .schedule-description {
+            font-family: 'Comic Neue', cursive;
+            color: #f8fafc;
+            font-size: 1.2rem;
+            line-height: 1.4;
+        }
+        
+        .schedule-game {
+            color: #f8b7c1;
+            font-weight: 700;
+        }
+        
+        .schedule-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #88ccee, #f8b7c1);
+            color: #0a1a2a;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 10px;
+            align-self: flex-start;
+        }
+        
+        .schedule-image {
+            width: 100%;
+            height: 300px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .schedule-image:hover {
+            transform: scale(1.03);
+        }
+        
+        .schedule-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* === СТИЛИ ИЗОБРАЖЕНИЯ RERA === */
+        .rera-art-placeholder {
+            min-height: 300px;
+            background: linear-gradient(135deg, #a3d0e3, #e8f4f8);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            box-shadow: 0 0 40px rgba(136, 204, 238, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: visible;
+            position: relative;
+            z-index: 20;
+            animation: pulse-overflow 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-overflow {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 
+                    0 0 40px rgba(136, 204, 238, 0.4),
+                    0 0 60px rgba(136, 204, 238, 0.2);
+            }
+            50% {
+                transform: scale(1.15);
+                box-shadow: 
+                    0 0 60px rgba(136, 204, 238, 0.6),
+                    0 0 80px rgba(136, 204, 238, 0.4),
+                    0 0 100px rgba(136, 204, 238, 0.2);
+            }
+        }
+        
+        /* === ТЕКСТОВЫЕ СТИЛИ === */
+        .hero-title {
+            font-family: 'Comic Neue', cursive;
+            font-weight: bolder;
+        }
+        
+        .quote-container {
+            background-color: rgba(136, 204, 238, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(136, 204, 238, 0.3);
+        }
+        
+        .quote-text {
+            font-family: 'Comic Neue', cursive;
+            font-size: 1.5rem;
+            line-height: 1.4;
+            color: #f8b7c1;
+            text-align: center;
+        }
+        
+        .quote-author {
+            font-family: 'Comic Neue', cursive;
+            font-size: 1rem;
+            color: #88ccee;
+            text-align: right;
+            margin-top: 16px;
+        }
+        
+        .section-title {
+            font-family: 'Comic Neue', cursive;
+            font-weight: 700;
+            color: #88ccee;
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(to right, #88ccee, #f8b7c1);
+            border-radius: 3px;
+        }
+        
+        /* === МОБИЛЬНОЕ МЕНЮ === */
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: rgba(10, 26, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(136, 204, 238, 0.2);
+            z-index: 100;
+        }
+        
+        .mobile-menu.active {
+            display: block;
+        }
+        
+        .mobile-menu a {
+            display: block;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(136, 204, 238, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu a:hover {
+            background-color: rgba(136, 204, 238, 0.1);
+            color: #88ccee;
+        }
+        
+        /* === СТИЛИ ИЗОБРАЖЕНИЙ === */
+        .responsive-img {
+            width: 100%;
+            height: 100%;
+            transform: translate(-20px,-10px);
+            padding: 7px;
+            object-fit: contain;
+            filter: 
+                drop-shadow(0 0 10px rgba(163, 208, 227, 0.6))
+                drop-shadow(0 0 20px rgba(163, 208, 227, 0.4))
+                drop-shadow(0 0 30px rgba(232, 244, 248, 0.3))
+                drop-shadow(0 0 40px rgba(232, 244, 248, 0.2));
+            animation: pulse-slow-element 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-slow-element {
+            0%, 100% {
+                transform: translate(-20px,-10px) scale(1);
+            }
+            50% {
+                transform: translate(-20px,-10px) scale(1.08);
+            }
+        }
+        
+        /* === РАЗМЕРЫ КОНТЕЙНЕРОВ === */
+        .image-container {
+            width: 100%;
+            max-width: 300px;
+            height: 250px;
+        }
+        
+        .header-image-wrapper {
+            width: 100%;
+            max-width: 300px;
+            height: 250px;
+        }
+        
+        /* === АДАПТИВНЫЕ СТИЛИ === */
+        @media (min-width: 640px) {
+            .btn-primary, .btn-secondary {
+                width: auto;
+            }
+            
+            .image-container, .header-image-wrapper {
+                max-width: 350px;
+                height: 280px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .schedule-item {
+                flex-direction: row;
+                align-items: center;
+                padding: 24px;
+            }
+            
+            .schedule-time {
+                min-width: 160px;
+                margin-bottom: 0;
+                margin-right: 20px;
+            }
+            
+            .image-container, .header-image-wrapper {
+                max-width: 400px;
+                height: 320px;
+            }
+            
+            .responsive-title {
+                font-size: 4.5rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .image-container, .header-image-wrapper {
+                max-width: 450px;
+                height: 360px;
+            }
+            
+            .responsive-title {
+                font-size: 5rem;
+            }
+        }
+        
+        @media (max-width: 1023px) {
+            #hero {
+                flex-direction: column-reverse;
+                min-height: auto;
+            }
+            
+            .rera-art-placeholder {
+                margin-bottom: 40px;
+                width: 100%;
+                max-width: 280px;
+                height: 240px;
+            }
+            
+            .image-container {
+                margin-bottom: 30px;
+            }
+            
+            .lg-w-1-2 {
+                width: 100%;
+            }
+            
+            .lg-mb-0 {
+                margin-bottom: 20px;
+            }
+        }
+        
+        /* === ДОПОЛНИТЕЛЬНЫЕ СТИЛИ === */
+        .header-image-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 40px 0px 10px 0px;
+            background: transparent;
+        }
+        
+        .responsive-title {
+            font-size: 2.5rem;
+        }
+    </style>
+</head>
+
+<body class="bg-ocean-dark text-text-primary font-sans antialiased">
+
+    <!-- Контейнер для пузырьков -->
+    <div id="bubbles-container" class="fixed inset-0 overflow-hidden z-5 pointer-events-none"></div>
+
+    <!-- Оверлей водоворота -->
+    <div id="whirlpool-overlay" class="whirlpool-overlay">
+        <div class="whirlpool"></div>
+        <div class="whirlpool-text">Заплываем в гости...</div>
+    </div>
+
+    <header class="sticky top-0 z-50 glass-container shadow-2xl">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center max-w-7xl relative">
+            <div class="text-2xl font-bold flex items-center text-ocean-coral tracking-wider hero-title" style="color:#88ccee;">
+                Rera <span class="text-xl ml-1 text-ocean-blue"></span>
+            </div>
+            <nav class="hidden md:flex space-x-8 text-lg font-medium">
+                <a href="#hero" class="hover:text-ocean-blue transition duration-300 hover:scale-105">Главная</a>
+                <a href="#about" class="hover:text-ocean-blue transition duration-300 hover:scale-105">Обо мне</a>
+                <a href="#streams" class="hover:text-ocean-blue transition duration-300 hover:scale-105">Стримы</a>
+                <a href="#links" class="hover:text-ocean-blue transition duration-300 hover:scale-105">Ссылки</a>
+            </nav>
+            <a href="https://www.twitch.tv/rera_seal" class="bg-ocean-blue text-ocean-dark px-4 py-2 rounded-lg font-semibold hover:bg-ocean-coral transition duration-300 hidden sm:block">
+                Подписаться
+            </a>
+            <button id="mobile-menu-toggle" class="md:hidden text-ocean-blue text-2xl">☰</button>
+            
+            <!-- Мобильное меню -->
+            <div id="mobile-menu" class="mobile-menu">
+                <a href="#hero" class="hover:text-ocean-blue">Главная</a>
+                <a href="#about" class="hover:text-ocean-blue">Обо мне</a>
+                <a href="#streams" class="hover:text-ocean-blue">Стримы</a>
+                <a href="#links" class="hover:text-ocean-blue">Ссылки</a>
+                <a href="https://www.twitch.tv/rera_seal " class="hover:text-ocean-blue">Подписаться</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Изображение сразу после хедера -->
+    <div class="header-image-container">
+        <div class="header-image-wrapper rera-art-placeholder">
+            <img class="responsive-img" src="https://i.postimg.cc/zBSYPBCc/20251019-115903-1.png" alt="Rera - тюлень VTuber">
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-16 z-10 relative max-w-7xl">
+
+        <section id="hero" class="flex flex-col lg:flex-row items-center justify-between min-h-[60vh] mb-20 pt-10">
+            <div class="lg:w-1/2 mb-10 lg:mb-0">
+                <p class="text-sm font-semibold text-ocean-blue uppercase tracking-widest mb-2">VTUBER ТЮЛЕНЬ</p>
+                <h1 class="responsive-title font-extrabold mb-4 leading-tight hero-title">
+                    Всем большой 
+                    <span class="text-ocean-coral font-comic inline-block transform hover:scale-105 transition duration-500">БЛЕРБ!</span>
+                    <span class="text-2xl md:text-3xl text-ocean-blue block md:inline">(~ "ω" c)</span>
+                </h1>
+                <p class="text-lg md:text-xl text-text-secondary mb-10 max-w-xl">
+                    Я — <span class="font-bold text-ocean-coral">Rera</span>, маленький тюлень из ледяных вод, который приплыл, чтобы согреть ваши сердечки и наполнить деньки счастьем! 💖
+                </p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="https://www.twitch.tv/rera_seal" class="btn-primary whirlpool-link" id="wave-button">
+                        <span class="btn-content">
+                            <span class="mr-2">🌊</span> Смотреть на Твиче
+                        </span>
+                        <div class="wave-effect"></div>
+                    </a>
+                    <a href="https://t.me/rera_vtuber" class="btn-secondary whirlpool-link">
+                        <span class="btn-content">
+                            <span class="mr-2">💌</span> Подписаться в TG
+                        </span>
+                        <div class="wave-effect"></div>
+                    </a>
+                </div>
+            </div>
+            <div class="lg:w-1/2 flex justify-center lg:justify-end w-full mt-8 lg:mt-0">
+                <!-- Это место теперь пустое, так как изображение уже выше -->
+            </div>
+        </section>
+
+        <div class="wave-divider"></div>
+
+        <section id="about" class="py-12">
+            <h2 class="section-title text-3xl md:text-4xl">Немного о тюлененке 💡</h2>
+            <div class="quote-container max-w-5xl mx-auto">
+                <blockquote class="quote-text text-lg md:text-xl">
+                    "Я приплыла к тебе из ледяных вод океана, дабы согреть твое сердце 
+                    и наполнить счастьем твои деньки"
+                </blockquote>
+                <div class="quote-author">("❤")♡️</div>
+            </div>
+            <div class="mt-8 glass-container p-4 md:p-6 rounded-2xl shadow-xl max-w-5xl mx-auto border-ocean-blue/30">
+                <p class="text-base md:text-lg mb-4 text-text-secondary">
+                    Здесь мы болтаем, играем, смотрим разные веселости и прекрасно 
+                    проводим время : "◇️"
+                </p>
+                <ul class="list-disc list-inside space-y-2 ml-4 text-text-primary">
+                    <li class="font-comic text-ocean-coral text-base md:text-lg">Глупый тюлений стример на большом и страшном птиче?</li>
+                    <li class="font-comic text-ocean-coral text-base md:text-lg">Вичубер кошколевочка без ушек и кошек ФиуФ</li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="wave-divider"></div>
+
+        <section id="links" class="py-12">
+            <h2 class="section-title text-3xl md:text-4xl">Заплывай в гости! ✨</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
+                <a href="https://www.twitch.tv/rera_seal" class="link-card border-twitch-purple hover:shadow-twitch-purple/50 whirlpool-link">
+                    <span class="text-4xl mb-3 text-twitch-purple">🌐</span>
+                    <p class="text-xl md:text-2xl font-semibold">Twitch-течение</p>
+                    <p class="text-sm text-text-secondary mt-1">Стримы и игры</p>
+                </a>
+                <a href="https://t.me/rera_vtuber" class="link-card border-telegram-blue hover:shadow-telegram-blue/50 whirlpool-link">
+                    <span class="text-4xl mb-3 text-telegram-blue">💬</span>
+                    <p class="text-xl md:text-2xl font-semibold">Телеграм-волна</p>
+                    <p class="text-sm text-text-secondary mt-1">Чат и новости</p>
+                </a>
+                <a href="https://boosty.to/reraseal" class="link-card border-ocean-coral hover:shadow-ocean-coral/50 whirlpool-link">
+                    <span class="text-4xl mb-3 text-ocean-coral">❤️</span>
+                    <p class="text-xl md:text-2xl font-semibold">Поддержать тюлененка</p>
+                    <p class="text-sm text-text-secondary mt-1">Boosty</p>
+                </a>
+            </div>
+        </section>
+
+        <div class="wave-divider"></div>
+
+        <section id="streams" class="py-12">
+            <h2 class="section-title text-3xl md:text-4xl mb-16">Ближайшие стримы 📅</h2>
+            <div class="schedule-section p-6 md:p-8 max-w-7xl mx-auto">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- Левая часть - расписание -->
+                    <div class="lg:w-1/2">
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold text-ocean-coral mb-4 font-comic">На этой неделе 🗓️</h3>
+                            <p class="text-text-secondary mb-6">Присоединяйся к нашим веселым заплывам! Не забудь включить уведомления 🔔</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="schedule-item active">
+                                <div class="schedule-time">ЗАВТРА 19:00</div>
+                                <div class="schedule-description">
+                                    Играем в <span class="schedule-game">Sea of Thieves</span> - пиратские приключения!
+                                    <div class="schedule-badge">НОВАЯ ИГРА</div>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="schedule-time">ПЯТНИЦА 20:00</div>
+                                <div class="schedule-description">
+                                    Рисуем и общаемся - арт-стрим с вашими идеями!
+                                    <div class="schedule-badge">АРТ-СТРИМ</div>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="schedule-time">СУББОТА 18:00</div>
+                                <div class="schedule-description">
+                                    Званый стрим с гостями - сюрпризы и веселье!
+                                    <div class="schedule-badge">КОЛЛАБ</div>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="schedule-time">ВОСКРЕСЕНЬЕ 17:00</div>
+                                <div class="schedule-description">
+                                    Обзор игр и планы на неделю - ваш голос важен!
+                                    <div class="schedule-badge">ОБЩЕНИЕ</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 p-4 glass-container rounded-xl border border-ocean-blue/30">
+                            <p class="text-ocean-coral font-comic text-lg mb-2">💡 Не пропусти!</p>
+                            <p class="text-text-secondary text-sm">Все стримы сохраняются и их можно посмотреть позже. Но живое общение - это самое ценное! 🦭</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Правая часть - изображение -->
+                    <div class="lg:w-1/2">
+                        <div class="schedule-image">
+                            <!-- Замените src на ваше изображение -->
+                            <img src="https://i.postimg.cc/02YLTJd9/20251019-055633.png" alt="Rera стримит" class="w-full h-full object-cover">
+                        </div>
+                        <div class="mt-4 text-center">
+                            <p class="text-ocean-coral font-comic text-lg">Присоединяйся к нашему веселью! 🎮</p>
+                            <p class="text-text-secondary text-sm mt-2">Каждый стрим - это новое приключение в компании тюлененка Rera</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-ocean-dark border-t border-ocean-blue/20 mt-20 py-8">
+        <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-sm text-text-secondary max-w-7xl">
+            <p class="text-center sm:text-left mb-4 sm:mb-0">&copy; Copyright Rera 2024</p>
+            <p class="text-center sm:text-right flex flex-col sm:flex-row items-center text-base">
+                Спасибо, что заплыли! <span class="font-comic text-ocean-coral mx-1 text-lg">Блерп</span> ваше сердце!
+                <span class="ml-2 text-ocean-blue text-xl">🦭</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Мобильное меню
+        document.getElementById('mobile-menu-toggle').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('active');
+        });
+        
+        // Закрытие меню при клике на ссылку
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.getElementById('mobile-menu').classList.remove('active');
+            });
+        });
+        
+        // Закрытие меню при клике вне его области
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('mobile-menu');
+            const toggle = document.getElementById('mobile-menu-toggle');
+            
+            if (!menu.contains(event.target) && !toggle.contains(event.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // Функция для создания эффекта волны
+        function createWaveEffect(event) {
+            // Предотвращаем стандартное поведение для демонстрации
+            event.preventDefault();
+            
+            const button = event.currentTarget;
+            const wave = button.querySelector('.wave-effect');
+            
+            // Добавляем класс для эффекта нажатия
+            button.classList.add('btn-pressed');
+            
+            // Запускаем анимацию волны
+            wave.classList.remove('wave-animation');
+            void wave.offsetWidth; // Перезапуск анимации
+            wave.classList.add('wave-animation');
+            
+            // Убираем эффект нажатия после завершения анимации
+            setTimeout(() => {
+                button.classList.remove('btn-pressed');
+            }, 100);
+            
+            // Показываем водоворот перед переходом
+            showWhirlpool(() => {
+                if (button.tagName === 'A') {
+                    window.location.href = button.href;
+                }
+            });
+        }
+        
+        // Функция для показа водоворота
+        function showWhirlpool(callback) {
+            const overlay = document.getElementById('whirlpool-overlay');
+            overlay.classList.add('active');
+            
+            // Вызываем колбэк после задержки
+            setTimeout(() => {
+                if (callback) callback();
+            }, 2000);
+        }
+        
+        // Назначаем обработчики событий для кнопок с эффектом волны
+        document.getElementById('wave-button').addEventListener('click', createWaveEffect);
+        
+        // Обработчики для ссылок с водоворотом
+        document.querySelectorAll('.whirlpool-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                // Для внешних ссылок показываем водоворот
+                if (this.getAttribute('href') && 
+                    (this.getAttribute('href').startsWith('http') || 
+                     this.getAttribute('href').startsWith('#'))) {
+                    event.preventDefault();
+                    showWhirlpool(() => {
+                        if (this.getAttribute('href').startsWith('http')) {
+                            window.location.href = this.getAttribute('href');
+                        } else {
+                            // Для якорных ссылок просто скроллим
+                            const targetId = this.getAttribute('href').substring(1);
+                            const targetElement = document.getElementById(targetId);
+                            if (targetElement) {
+                                targetElement.scrollIntoView({ behavior: 'smooth' });
+                                hideWhirlpool();
+                            }
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Функция для скрытия водоворота
+        function hideWhirlpool() {
+            const overlay = document.getElementById('whirlpool-overlay');
+            overlay.classList.remove('active');
+        }
+        
+        // Анимация элементов расписания при скролле
+        function animateScheduleItems() {
+            const scheduleItems = document.querySelectorAll('.schedule-item');
+            
+            scheduleItems.forEach((item, index) => {
+                const itemTop = item.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (itemTop < windowHeight * 0.85) {
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, index * 150);
+                }
+            });
+        }
+        
+        // Инициализация анимации расписания
+        document.addEventListener('DOMContentLoaded', function() {
+            const scheduleItems = document.querySelectorAll('.schedule-item');
+            scheduleItems.forEach(item => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            });
+            
+            // Запускаем анимацию при загрузке и скролле
+            animateScheduleItems();
+            window.addEventListener('scroll', animateScheduleItems);
+        });
+
+        // Анимация пузырьков
+        class BubbleManager {
+            constructor() {
+                this.bubbles = [];
+                this.isRunning = false;
+                this.animationId = null;
+                this.intensity = 5;
+                this.container = document.getElementById('bubbles-container');
+                this.init();
+            }
+
+            init() {
+                this.start();
+                this.createInitialBubbles();
+            }
+
+            createInitialBubbles() {
+                for (let i = 0; i < 25; i++) {
+                    setTimeout(() => this.createBubble(), i * 150);
+                }
+            }
+
+            createBubble(customOptions = {}) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+
+                const size = customOptions.size || Math.random() * 20 + 5;
+                const left = customOptions.left || Math.random() * 100;
+                const speed = customOptions.speed || Math.random() * 2 + 0.5;
+                const swing = customOptions.swing || Math.random() * 3 - 1.5;
+                const opacity = customOptions.opacity || Math.random() * 0.7 + 0.3;
+
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${left}%`;
+                bubble.style.opacity = opacity;
+
+                const bubbleData = {
+                    element: bubble,
+                    speed: speed,
+                    swing: swing,
+                    swingSpeed: Math.random() * 0.03 + 0.01,
+                    currentSwing: 0,
+                    startTime: Date.now(),
+                    lifeDuration: customOptions.lifeDuration || (Math.random() * 10000 + 6000)
+                };
+
+                this.bubbles.push(bubbleData);
+                this.container.appendChild(bubble);
+
+                return bubbleData;
+            }
+
+            animate() {
+                const currentTime = Date.now();
+                const viewportHeight = window.innerHeight;
+                const viewportWidth = window.innerWidth;
+
+                this.bubbles.forEach((bubble, index) => {
+                    const element = bubble.element;
+                    const age = currentTime - bubble.startTime;
+
+                    if (age > bubble.lifeDuration) {
+                        element.remove();
+                        this.bubbles.splice(index, 1);
+                        return;
+                    }
+
+                    const progress = age / 5000;
+                    const translateY = -progress * viewportHeight * bubble.speed;
+
+                    bubble.currentSwing += bubble.swingSpeed;
+                    const translateX = Math.sin(bubble.currentSwing) * bubble.swing * 50;
+
+                    const scale = 1 + progress * 0.4;
+
+                    const opacity = Math.max(0, parseFloat(bubble.element.style.opacity) - progress * 0.2);
+
+                    element.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
+                    element.style.opacity = opacity;
+
+                    if (Math.random() < 0.05) {
+                        const flicker = Math.random() * 0.4 + 0.3;
+                        element.style.opacity = flicker;
+                    }
+                });
+
+                if (Math.random() < this.intensity * 0.015) {
+                    this.createBubble();
+                }
+
+                if (Math.random() < 0.02) {
+                    this.createBubbleGroup();
+                }
+            }
+
+            createBubbleGroup() {
+                const groupSize = Math.floor(Math.random() * 5) + 3;
+                const baseLeft = Math.random() * 80 + 10;
+                
+                for (let i = 0; i < groupSize; i++) {
+                    setTimeout(() => {
+                        this.createBubble({
+                            left: baseLeft + Math.random() * 20 - 10,
+                            speed: Math.random() * 1.5 + 0.8,
+                            size: Math.random() * 15 + 5,
+                            opacity: Math.random() * 0.6 + 0.3
+                        });
+                    }, i * 200);
+                }
+            }
+
+            start() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                const animateFrame = () => {
+                    if (!this.isRunning) return;
+                    this.animate();
+                    this.animationId = requestAnimationFrame(animateFrame);
+                };
+                this.animationId = requestAnimationFrame(animateFrame);
+            }
+        }
+
+        // Автозапуск пузырьков при загрузке
+        window.addEventListener('load', () => {
+            new BubbleManager();
+        });
+
+        // Создание пузырьков при клике в любом месте
+        document.addEventListener('click', (e) => {
+            const bubbles = document.querySelectorAll('.bubble');
+            if (bubbles.length < 50) {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        const bubbleManager = window.bubbleManager;
+                        if (!bubbleManager) return;
+                        
+                        bubbleManager.createBubble({
+                            left: (e.clientX / window.innerWidth) * 100 + Math.random() * 60 - 30,
+                            speed: Math.random() * 2 + 0.5,
+                            size: Math.random() * 18 + 7,
+                            opacity: Math.random() * 0.8 + 0.2,
+                            lifeDuration: 5000
+                        });
+                    }, i * 100);
+                }
+            }
+        });
+
+        // Сохраняем ссылку на менеджер для глобального доступа
+        window.bubbleManager = null;
+        window.addEventListener('load', () => {
+            window.bubbleManager = new BubbleManager();
+        });
+    </script>
+</body>
+</html>
